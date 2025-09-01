@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>
+        <%= settings.site_name %> | Attendee
+    </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom styles -->
+    <link href="/main.css" rel="stylesheet">
+</head>
+
+<body class="attendee-home-page">
+    <!-- HEADER -->
+    <header class="glass-header fixed-top">
+        <div class="container d-flex justify-content-between align-items-center py-2 flex-wrap">
+            <!-- Site logo and name -->
+            <div class="site-logo fw-bold d-flex gap-2 align-items-center">
+                🎟️ <%= settings.site_name %>
+            </div>
+            <!-- Navigation links -->
+            <nav class="nav-links d-flex gap-3">
+                <a href="/" class="nav-link">🏠 Home</a>
+                <a href="/attendee" class="nav-link">🎫 Attendee</a>
+                <a href="/organiser" class="nav-link">🛠️ Organiser</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="text-center" style="margin-top: 120px; margin-bottom: 1.5rem;">
+        <!-- Main heading -->
+        <h1 class="site-title gradient-text-shadow mb-2" style="font-size:2.75rem;">
+            ✨ Upcoming Events
+        </h1>
+        <!-- Tagline -->
+        <p class="site-tagline" style="font-size:1.1rem; max-width:640px; margin:0 auto;">
+            <%= settings.site_description %>
+        </p>
+    </section>
+
+    <!-- EVENT GRID -->
+    <section class="container flex-grow-1 py-4">
+        <% if (events.length===0) { %>
+            <!-- No events available message -->
+            <p class="text-center text-muted">
+                No workshops available yet. Check back soon.
+            </p>
+        <% } else { %>
+            <!-- Events exist: display grid -->
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                <% events.forEach(function(event) { 
+                    // compute sold-out / ended / unavailable variables
+                    soldOut = event.breakdown.every(function(t) { return t.remaining <= 0; }); 
+                    var now = new Date(); 
+                    var endDateStr = (event.end_date || event.event_date) + ' ' + (event.end_time || '23:59'); 
+                    var ended = new Date(endDateStr) < now; 
+                    var unavailable = soldOut || ended; 
+                %>
+                    <% if (event.cover_image) { %>
+                        <!-- Card when cover image is present -->
+                        <div class="col">
+                            <div class="glass-card h-100 d-flex flex-column p-0" style="
+                              background-image: url('<%= event.cover_image %>');
+                              background-size: cover;
+                              background-position: center;
+                              position: relative;
+                              overflow: hidden;
+                            ">
+                                <!-- Gradient overlay -->
+                                <div style="
+                                  position:absolute; inset:0;
+                                  background:linear-gradient(to top, rgba(0,0,0,0.65), transparent);
+                                  z-index:0;
+                                "></div>
+                                <!-- Text content over image -->
+                                <div class="p-4 text-white" style="position:relative; z-index:1; flex:1; text-align:left;">
+                                    <!-- Event title -->
+                                    <h5 class="mb-2">
+                                        <%= event.title %>
+                                    </h5>
+
+                                    <!-- Format badge -->
+                                    <% if (event.format==='online') { %>
+                                        <span class="badge badge-online">🧑‍💻 Online</span>
+                                    <% } else if (event.format==='in_person') { %>
+                                        <span class="badge badge-inperson">🏢 In-Person</span>
+                                    <% } else if (event.format==='hybrid') { %>
+                                        <span class="badge badge-hybrid">🔀 Hybrid</span>
+                                    <% } %>
+
+                                    <!-- Date and location -->
+                                    <p class="small mt-2">
+                                        📅 <%= formatDate(event.event_date) %>
+                                        <% if (event.location) { %> • 📍 <%= event.location %><% } %>
+                                    </p>
+
+                                    <!-- Ticket breakdown -->
+                                    <ul class="list-unstyled small">
+                                        <% event.breakdown.forEach(function(t) { %>
+                                            <li>
+                                                <strong><%= t.label %></strong>:
+                                                $<%= t.price.toFixed(2) %> (<%= t.remaining %> left)
+                                            </li>
+                                        <% }); %>
+                                    </ul>
+                                </div>
+
+                                <!-- Action button -->
+                                <div class="p-3 bg-light bg-opacity-75 border-top" style="z-index:1; text-align:left;">
+                                    <% if (unavailable) { %>
+                                        <!-- Disabled if sold out or ended -->
+                                        <button class="btn btn-secondary w-100" disabled>
+                                            <%= ended ? "📅 Event Ended" : "🚫 Sold Out" %>
+                                        </button>
+                                    <% } else { %>
+                                        <!-- Link to register -->
+                                        <a href="/attendee/event/<%= event.event_id %>" class="btn btn-success w-100">
+                                            View • Register →
+                                        </a>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+
+                    <% } else { %>
+                        <!-- Fallback card when no cover image -->
+                        <div class="col">
+                            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                                <!-- Event title -->
+                                <h5><%= event.title %></h5>
+
+                                <!-- Format badge -->
+                                <% if (event.format==='online') { %>
+                                    <span class="badge badge-format badge-online">💻 Online</span>
+                                <% } else if (event.format==='in_person') { %>
+                                    <span class="badge badge-format badge-inperson">🏢 In-Person</span>
+                                <% } else if (event.format==='hybrid') { %>
+                                    <span class="badge badge-format badge-hybrid">🔀 Hybrid</span>
+                                <% } %>
+
+                                <!-- Date and location -->
+                                <p class="small text-muted mt-2">
+                                    📅 <%= formatDate(event.event_date) %>
+                                    <% if (event.location) { %> • 📍 <%= event.location %><% } %>
+                                </p>
+
+                                <!-- Ticket breakdown -->
+                                <ul class="list-unstyled small mb-3">
+                                    <% event.breakdown.forEach(function(t) { %>
+                                        <li>
+                                            <strong><%= t.label %></strong>: $<%= t.price.toFixed(2) %> (<%= t.remaining %> left)
+                                        </li>
+                                    <% }); %>
+                                </ul>
+
+                                <!-- Action button -->
+                                <div class="mt-auto">
+                                    <% if (unavailable) { %>
+                                        <button class="btn btn-secondary w-100" disabled>
+                                            <%= ended ? "📅 Event Ended" : "🚫 Sold Out" %>
+                                        </button>
+                                    <% } else { %>
+                                        <a href="/attendee/event/<%= event.event_id %>" class="btn btn-success w-100">
+                                            View • Register →
+                                        </a>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    <% } %>
+
+                <% }); %>
+            </div>
+        <% } %>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="glass-footer text-center py-3">
+        <div class="container small text-muted">
+            &copy; <%= new Date().getFullYear() %> <%= settings.site_name %>. All rights reserved.
+        </div>
+    </footer>
+</body>
+
+</html>

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Edit Event | <%= event.title %>
+  </title> <!-- Title of the page, dynamically set to the event title -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- Responsive design settings -->
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Flatpickr CSS for date and time picker -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+
+  <!-- Custom main styles -->
+  <link href="/main.css" rel="stylesheet" />
+
+  <style>
+    /* Darken all form labels & section headings */
+    .form-label,
+    .section-heading {
+      color: #333 !important;
+      /* Ensure labels and headings are dark */
+    }
+  </style>
+</head>
+
+<body class="dashboard-page"> <!-- Main body class for the dashboard page -->
+
+  <!-- HEADER -->
+  <header class="glass-header fixed-top"> <!-- Fixed header with glass effect -->
+    <div class="container d-flex justify-content-between align-items-center py-2 flex-wrap">
+      <div class="fw-bold site-logo d-flex align-items-center gap-2">
+        🛠️ <span>Edit Workshop</span> <!-- Title for the edit workshop page -->
+      </div>
+      <nav class="nav-links d-flex align-items-center gap-3 flex-wrap">
+        <a href="/organiser" class="nav-link">← Back to Dashboard</a> <!-- Link to return to the dashboard -->
+      </nav>
+    </div>
+  </header>
+
+  <main class="container py-5" style="margin-top: 100px;"> <!-- Main content area with padding -->
+    <div class="glass-card px-4 py-5"> <!-- Card for editing event details -->
+
+      <h1 class="section-heading text-success mb-4">📝 Edit Your Event</h1> <!-- Section heading for editing event -->
+      <p class="text-muted small mb-4"> <!-- Display creation date of the event -->
+        Created on: <strong>
+          <%= event.created_at %> <!-- Display the event creation date -->
+        </strong>
+      </p>
+
+      <form method="POST" action="" enctype="multipart/form-data" class="row g-4" id="editEventForm">
+        <!-- Form for editing event details -->
+
+        <!-- Title -->
+        <div class="col-md-6"> <!-- Column for event title -->
+          <label class="form-label">Title</label>
+          <input type="text" name="title" class="form-control" <% if (event.title==='Untitled Event' ) { %>
+          placeholder="Enter event title..." <!-- Placeholder for untitled events -->
+          <% } else { %>
+            value="<%= event.title %>" <!-- Set value to the current event title -->
+              <% } %>
+        </div>
+
+        <!-- Format -->
+        <div class="col-md-6"> <!-- Column for event format selection -->
+          <label class="form-label">Format</label>
+          <select name="format" class="form-select" required>
+            <option value="">-- Select --</option> <!-- Default option -->
+            <option value="in_person" <%=event.format==='in_person' ? 'selected' : '' %>>In-Person</option>
+            <!-- In-person option -->
+            <option value="online" <%=event.format==='online' ? 'selected' : '' %>>Online</option>
+            <!-- Online option -->
+            <option value="hybrid" <%=event.format==='hybrid' ? 'selected' : '' %>>Hybrid</option>
+            <!-- Hybrid option -->
+          </select>
+        </div>
+
+        <!-- Description -->
+        <div class="col-12"> <!-- Column for event description -->
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="4" required
+            placeholder="Describe your event..."><%= event.description === 'Enter event description...' ? '' : event.description %></textarea>
+          <!-- Set value to current description -->
+        </div>
+
+        <!-- Date & Time -->
+        <div class="col-md-4"> <!-- Column for start date -->
+          <label class="form-label">Start Date</label>
+          <input type="date" name="event_date" id="event_date" class="form-control" required
+            value="<%= event.event_date %>"> <!-- Set value to current event start date -->
+        </div>
+        <div class="col-md-4"> <!-- Column for end date -->
+          <label class="form-label">End Date</label>
+          <input type="date" name="end_date" id="end_date" class="form-control" value="<%= event.end_date %>">
+          <!-- Set value to current event end date -->
+        </div>
+        <div class="col-md-2"> <!-- Column for start time -->
+          <label class="form-label">Start Time</label>
+          <input type="text" id="start_time" name="start_time" class="form-control flat-timepicker" placeholder="HH:MM"
+            value="<%= event.start_time || '' %>" required> <!-- Set value to current event start time -->
+        </div>
+        <div class="col-md-2"> <!-- Column for end time -->
+          <label class="form-label">End Time</label>
+          <input type="text" id="end_time" name="end_time" class="form-control flat-timepicker" placeholder="HH:MM"
+            value="<%= event.end_time || '' %>" required> <!-- Set value to current event end time -->
+        </div>
+
+        <!-- Location & Link -->
+        <div class="col-md-6"> <!-- Column for venue/location -->
+          <label class="form-label">Venue / Location</label>
+          <input type="text" name="location" class="form-control" value="<%= event.location || '' %>">
+          <!-- Set value to current location -->
+        </div>
+        <div class="col-md-6"> <!-- Column for meeting link -->
+          <label class="form-label">Meeting Link (Optional)</label>
+          <input type="url" name="meeting_link" class="form-control" value="<%= event.meeting_link || '' %>"
+            placeholder="https://..."> <!-- Set value to current meeting link -->
+        </div>
+
+        <!-- Cover Image -->
+        <div class="col-12"> <!-- Column for cover image upload -->
+          <label class="form-label">Cover Image (Optional)</label>
+          <input type="hidden" name="delete_image" id="delete_image" value="0">
+          <!-- Hidden input to track image deletion -->
+          <% if (event.cover_image) { %> <!-- Check if there is an existing cover image -->
+            <div id="cover-preview" class="mb-2 position-relative" style="display:flex; align-items:center;">
+              <!-- Preview of the current cover image -->
+              <img src="<%= event.cover_image %>" alt="Current banner"
+                style="height:80px; object-fit:cover; border-radius:4px; margin-right:10px;">
+              <!-- Display current cover image -->
+              <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeCover()"
+                aria-label="Remove image">✖ Delete</button> <!-- Button to remove the cover image -->
+            </div>
+            <% } %>
+              <input type="file" name="cover_image" class="form-control" accept="image/*">
+              <!-- Input for uploading a new cover image -->
+              <input type="hidden" name="existing_cover_image" value="<%= event.cover_image || '' %>">
+              <!-- Hidden input for existing cover image -->
+              <small class="text-muted">
+                Upload a new banner or click “Delete” to remove existing one. <!-- Instructions for cover image -->
+              </small>
+        </div>
+
+        <!-- Custom Ticket Types -->
+        <div class="col-12 mt-4"> <!-- Column for additional ticket types -->
+          <h5 class="section-heading text-success mb-3">🎟️ Additional Ticket Types</h5>
+          <!-- Section heading for ticket types -->
+
+          <!-- Column headers -->
+          <div class="row gx-3 mb-2 text-muted small"> <!-- Row for ticket type headers -->
+            <div class="col-md-4">Label</div> <!-- Header for ticket label -->
+            <div class="col-md-3">Quantity</div> <!-- Header for ticket quantity -->
+            <div class="col-md-3">Price</div> <!-- Header for ticket price -->
+            <div class="col-md-2"></div> <!-- Empty header for actions -->
+          </div>
+
+          <div id="ticket-types-container"> <!-- Container for ticket types -->
+            <% if (ticketTypes.length> 0) { %> <!-- Check if there are existing ticket types -->
+              <% ticketTypes.forEach(function(t) { %> <!-- Loop through each ticket type -->
+                <div class="row g-3 ticket-type-row mb-2"> <!-- Row for each ticket type -->
+                  <div class="col-md-4"> <!-- Column for ticket label -->
+                    <input type="text" name="ticket_label[]" class="form-control" value="<%= t.label %>" required>
+                    <!-- Set value to current ticket label -->
+                  </div>
+                  <div class="col-md-3"> <!-- Column for ticket quantity -->
+                    <input type="number" name="ticket_quantity[]" class="form-control" min="0" value="<%= t.quantity %>"
+                      required> <!-- Set value to current ticket quantity -->
+                  </div>
+                  <div class="col-md-3"> <!-- Column for ticket price -->
+                    <input type="number" name="ticket_price[]" class="form-control" min="0" step="0.01"
+                      value="<%= t.price %>" required> <!-- Set value to current ticket price -->
+                  </div>
+                  <div class="col-md-2"> <!-- Column for remove button -->
+                    <button type="button" onclick="removeTicketRow(this)"
+                      class="btn btn-outline-danger w-100">Remove</button> <!-- Button to remove the ticket type row -->
+                  </div>
+                </div>
+                <% }); %>
+                  <% } else { %> <!-- If no existing ticket types, show empty fields -->
+                    <div class="row g-3 ticket-type-row mb-2"> <!-- Row for new ticket type -->
+                      <div class="col-md-4"> <!-- Column for ticket label -->
+                        <input type="text" name="ticket_label[]" class="form-control" placeholder="Label" required>
+                        <!-- Placeholder for new ticket label -->
+                      </div>
+                      <div class="col-md-3"> <!-- Column for ticket quantity -->
+                        <input type="number" name="ticket_quantity[]" class="form-control" placeholder="Qty" min="0"
+                          required> <!-- Placeholder for new ticket quantity -->
+                      </div>
+                      <div class="col-md-3"> <!-- Column for ticket price -->
+                        <input type="number" name="ticket_price[]" class="form-control" placeholder="Price" min="0"
+                          step="0.01" required> <!-- Placeholder for new ticket price -->
+                      </div>
+                      <div class="col-md-2"> <!-- Column for remove button -->
+                        <button type="button" onclick="removeTicketRow(this)"
+                          class="btn btn-outline-danger w-100">Remove</button>
+                        <!-- Button to remove the ticket type row -->
+                      </div>
+                    </div>
+                    <% } %>
+          </div>
+          <button type="button" class="btn btn-outline-success mt-2" onclick="addTicketRow()">+ Add Ticket Type</button>
+          <!-- Button to add a new ticket type row -->
+        </div>
+
+        <!-- Full & Concession Tickets -->
+        <div class="col-md-6"> <!-- Column for full-price tickets -->
+          <label class="form-label">🎫 Full-Price Tickets</label>
+          <input type="number" name="full_price_tickets" class="form-control" min="0" required
+            value="<%= event.full_price_tickets %>"> <!-- Set value to current full-price ticket count -->
+          <input type="number" name="full_price_amount" id="full_price_amount" class="form-control mt-2" min="0"
+            step="0.01" required value="<%= event.full_price_amount %>" placeholder="Price ($)">
+          <!-- Set value to current full-price amount -->
+        </div>
+        <div class="col-md-6"> <!-- Column for concession tickets -->
+          <label class="form-label">🎟️ Concession Tickets</label>
+          <input type="number" name="concession_tickets" class="form-control" min="0" required
+            value="<%= event.concession_tickets %>"> <!-- Set value to current concession ticket count -->
+          <input type="number" name="concession_amount" id="concession_amount" class="form-control mt-2" min="0"
+            step="0.01" required value="<%= event.concession_amount %>" placeholder="Price ($)">
+          <!-- Set value to current concession amount -->
+          <small class="text-muted">Auto‐set to 75% of full price</small> <!-- Note about concession pricing -->
+        </div>
+
+        <!-- Promo Code -->
+        <div class="col-md-6"> <!-- Column for promo code -->
+          <label class="form-label">💸 Promo Code</label>
+          <input type="text" name="promo_code" class="form-control" placeholder="e.g. SAVE20"
+            value="<%= promo ? promo.code : '' %>"> <!-- Set value to current promo code if available -->
+        </div>
+        <div class="col-md-6"> <!-- Column for discount percentage -->
+          <label class="form-label">Discount (%)</label>
+          <input type="number" name="discount_percentage" class="form-control" placeholder="e.g. 25" min="1" max="100"
+            value="<%= promo ? promo.discount_percentage : '' %>">
+          <!-- Set value to current discount percentage if available -->
+        </div>
+
+        <!-- Organiser Email -->
+        <div class="col-12"> <!-- Column for organiser contact email -->
+          <label class="form-label">📧 Organiser Contact Email</label>
+          <input type="email" name="organiser_email" class="form-control" required value="<%= event.organiser_email %>">
+          <!-- Set value to current organiser email -->
+        </div>
+
+        <!-- Terms -->
+        <div class="col-12"> <!-- Column for terms agreement -->
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="terms" id="terms" required>
+            <!-- Checkbox for terms agreement -->
+            <label class="form-check-label text-dark" for="terms">
+              I confirm this event follows all EventSphere community guidelines. <!-- Terms agreement text -->
+            </label>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="col-12 d-flex justify-content-between mt-4"> <!-- Action buttons -->
+          <a href="/organiser/event/<%= event.event_id %>/discard" class="btn btn-outline-secondary">← Cancel</a>
+          <!-- Link to discard changes -->
+          <button type="submit" class="btn btn-success px-5">💾 Save Changes</button> <!-- Button to save changes -->
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- Dependencies -->
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script> <!-- Flatpickr library for date and time picking -->
+  <script>
+    // Initialize time pickers for start and end times
+    document.addEventListener('DOMContentLoaded', () => {
+      flatpickr('.flat-timepicker', {
+        enableTime: true,
+        noCalendar: true,
+        dateFormat: 'H:i',
+        time_24hr: true,
+        minuteIncrement: 5
+      });
+
+      // Auto-calculate concession price as 75% of full-price amount
+      const fullInput = document.getElementById('full_price_amount');
+      const concInput = document.getElementById('concession_amount');
+      fullInput.addEventListener('input', () => {
+        const fullVal = parseFloat(fullInput.value) || 0; // Get full price value
+        concInput.value = (fullVal * 0.75).toFixed(2); // Set concession price to 75% of full price
+      });
+
+      // Enforce end time to be greater than or equal to start time if on the same day
+      const form = document.getElementById('editEventForm');
+      const startDate = document.getElementById('event_date');
+      const endDate = document.getElementById('end_date');
+      const startTime = document.getElementById('start_time');
+      const endTime = document.getElementById('end_time');
+
+      form.addEventListener('submit', e => {
+        if (
+          startDate.value &&
+          endDate.value &&
+          startDate.value === endDate.value &&
+          startTime.value &&
+          endTime.value &&
+          endTime.value < startTime.value
+        ) {
+          e.preventDefault(); // Prevent form submission
+          alert('End time cannot be before start time on the same day.'); // Alert user
+        }
+      });
+
+      // Restrict end_time minimum when date or start_time changes
+      function updateEndMin() {
+        if (startDate.value === endDate.value && startTime.value) {
+          endTime._flatpickr.set('minTime', startTime.value); // Set minimum end time to start time
+        } else {
+          endTime._flatpickr.clear(); // Clear end time if dates are different
+        }
+      }
+      startDate.addEventListener('change', updateEndMin); // Update end time on start date change
+      endDate.addEventListener('change', updateEndMin); // Update end time on end date change
+      startTime.addEventListener('change', updateEndMin); // Update end time on start time change
+    });
+
+    // Cover image removal function
+    function removeCover() {
+      document.getElementById('delete_image').value = '1'; // Set hidden input to indicate image deletion
+      const preview = document.getElementById('cover-preview');
+      if (preview) preview.remove(); // Remove the cover image preview
+    }
+
+    // Ticket type add/remove functions
+    function addTicketRow() {
+      const container = document.getElementById('ticket-types-container'); // Get the container for ticket types
+      const row = document.createElement('div'); // Create a new row for ticket type
+      row.className = 'row g-3 ticket-type-row mb-2'; // Set class for styling
+      row.innerHTML = `
+        <div class="col-md-4">
+          <input
+            type="text" 
+            name="ticket_label[]"
+            class="form-control"
+            placeholder="Label"
+            required
+          >
+        </div>
+        <div class="col-md-3">
+          <input
+            type="number"
+            name="ticket_quantity[]"
+            class="form-control"
+            placeholder="Qty"
+            min="0"
+            required
+          >
+        </div>
+        <div class="col-md-3">
+          <input
+            type="number"
+            name="ticket_price[]"
+            class="form-control"
+            placeholder="Price"
+            min="0"
+            step="0.01"
+            required
+          >
+        </div>
+        <div class="col-md-2">
+          <button
+            type="button"
+            onclick="removeTicketRow(this)"
+            class="btn btn-outline-danger w-100"
+          >Remove</button>
+        </div>`;
+      container.appendChild(row);
+    }
+    function removeTicketRow(btn) {
+      btn.closest('.ticket-type-row').remove();
+    }
+  </script>
+</body>
+
+</html>

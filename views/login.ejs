@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Organiser Login | EventSphere</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/main.css" rel="stylesheet">
+</head>
+
+<body class="login-page d-flex align-items-center justify-content-center" style="min-height: 100vh;">
+
+    <!-- Message for upcoming feature -->
+    <div id="comingSoonMsg" class="alert alert-info text-center small fade shadow"
+        style="display: none; position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: auto; max-width: 90%; z-index: 1000;">
+        🔧 Forgot password feature coming soon!
+    </div>
+
+    <div class="login-glow"></div>
+
+    <div class="login-card glass-card p-4 p-md-5 text-center animated-float" style="max-width: 420px; width: 100%;">
+        <!-- Title section for the login form -->
+        <div class="mb-4">
+            <h1 class="site-title gradient-text-glow fs-3 mb-2">🔐 Organiser Login</h1>
+            <!-- Main title for the login page -->
+            <p class="site-tagline small text-muted">Access your dashboard & manage your events</p>
+            <!-- Subtitle for the login page -->
+        </div>
+
+        <!-- Error message display if login fails -->
+        <% if (error) { %>
+            <div class="alert alert-danger py-2 small fw-semibold">
+                ❌ Incorrect username or password. Please try again. <!-- Error message for incorrect credentials -->
+            </div>
+            <% } %>
+
+                <!-- Login form -->
+                <form method="POST" action="/login" class="text-start">
+                    <div class="mb-3">
+                        <label class="form-label small">Username</label>
+                        <input type="text" name="username" class="form-control form-control-lg shadow-sm" required>
+                        <!-- Input field for username -->
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small">Password</label>
+                        <div class="position-relative">
+                            <input type="password" name="password" class="form-control form-control-lg shadow-sm"
+                                id="password" required> <!-- Input field for password -->
+                            <button type="button" onclick="togglePassword()"
+                                class="btn btn-sm btn-outline-secondary position-absolute top-50 end-0 translate-middle-y me-2">
+                                👁 <!-- Button to toggle password visibility -->
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 py-2 fw-bold shadow">
+                        🔓 Log In <!-- Submit button for the login form -->
+                    </button>
+                </form>
+
+                <!-- Footer links for navigation -->
+                <div class="mt-4 small text-muted d-flex justify-content-between">
+                    <a href="/" class="text-decoration-none">← Back to Home</a> <!-- Link to return to the home page -->
+                    <a href="#" class="text-decoration-none" onclick="showComingSoon()">Forgot Password?</a>
+                    <!-- Link to show coming soon message -->
+                    <div id="comingSoonMsg" class="alert alert-info py-2 px-3 small mt-3 fade" style="display: none;">
+                        🔧 Forgot password feature coming soon! <!-- Message for upcoming feature -->
+                    </div>
+                </div>
+    </div>
+
+    <script>
+        // Function to toggle the visibility of the password input
+        function togglePassword() {
+            const pwd = document.getElementById("password");
+            pwd.type = pwd.type === "password" ? "text" : "password"; // Change input type between password and text
+        }
+
+        // Function to show the coming soon message for the forgot password feature
+        function showComingSoon() {
+            const msg = document.getElementById("comingSoonMsg");
+            msg.style.display = 'block'; // Show the message
+            msg.classList.add('show'); // Add show class for animation
+            setTimeout(() => {
+                msg.classList.remove('show'); // Remove show class after delay
+                setTimeout(() => msg.style.display = 'none', 300); // Hide the message after fading out
+            }, 3000); // Duration to display the message
+        }
+    </script>
+
+</body>
+
+</html>

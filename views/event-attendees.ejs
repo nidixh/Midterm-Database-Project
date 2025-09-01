@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Attendees – <%= event.title %>
+    </title> <!-- Title of the page, dynamically set to the event title -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" /> <!-- Responsive design settings -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Bootstrap CSS for styling -->
+    <link href="/main.css" rel="stylesheet" /> <!-- Custom CSS for additional styling -->
+</head>
+
+<body class="attendee-list-page"> <!-- Main body class for the attendee list page -->
+
+    <main class="container py-5" style="margin-top: 60px;"> <!-- Main content area with padding -->
+        <div class="glass-card px-4 py-4"> <!-- Card for displaying event attendee information -->
+
+            <h1 class="section-heading text-success">👥 Attendees</h1> <!-- Section heading for attendees -->
+            <h5 class="mb-4 text-light-emphasis"> <!-- Subheading displaying the event title -->
+                Event: <strong class="text-white">
+                    <%= event.title %> <!-- Display the event title -->
+                </strong>
+            </h5>
+
+            <!-- Ticket Overview -->
+            <div class="row mb-4"> <!-- Row for ticket overview -->
+                <div class="col-md-6"> <!-- Column for standard tickets -->
+                    <div class="glass-card h-100 p-3"> <!-- Card for standard ticket information -->
+                        <h6 class="text-success">Standard Tickets</h6> <!-- Heading for standard tickets -->
+                        <p class="mb-1"> <!-- Paragraph displaying ticket details -->
+                            Total: <strong>
+                                <%= event.full_price_tickets %> <!-- Total number of standard tickets -->
+                            </strong><br />
+                            Registered: <strong>
+                                <%= event.standard_registered %> <!-- Number of registered standard tickets -->
+                            </strong><br />
+                            Remaining: <strong>
+                                <%= event.remaining_standard %> <!-- Number of remaining standard tickets -->
+                            </strong>
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6"> <!-- Column for concession tickets -->
+                    <div class="glass-card h-100 p-3"> <!-- Card for concession ticket information -->
+                        <h6 class="text-success">Concession Tickets</h6> <!-- Heading for concession tickets -->
+                        <p class="mb-1"> <!-- Paragraph displaying ticket details -->
+                            Total: <strong>
+                                <%= event.concession_tickets %> <!-- Total number of concession tickets -->
+                            </strong><br />
+                            Registered: <strong>
+                                <%= event.student_registered %> <!-- Number of registered concession tickets -->
+                            </strong><br />
+                            Remaining: <strong>
+                                <%= event.remaining_student %> <!-- Number of remaining concession tickets -->
+                            </strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custom Tickets -->
+            <% if (event.custom_tickets && event.custom_tickets.length> 0) { %>
+                <!-- Check if there are custom tickets -->
+                <div class="row mb-4"> <!-- Row for custom tickets -->
+                    <% event.custom_tickets.forEach(t=> { %> <!-- Loop through each custom ticket -->
+                        <div class="col-md-4"> <!-- Column for each custom ticket -->
+                            <div class="glass-card h-100 p-3"> <!-- Card for custom ticket information -->
+                                <h6 class="text-success">🧾 <%= t.label %>
+                                </h6> <!-- Heading for custom ticket label -->
+                                <p class="mb-1"> <!-- Paragraph displaying ticket details -->
+                                    Total: <strong>
+                                        <%= t.quantity %> <!-- Total quantity of custom tickets -->
+                                    </strong><br />
+                                    Registered: <strong>
+                                        <%= t.used %> <!-- Number of registered custom tickets -->
+                                    </strong><br />
+                                    Remaining: <strong>
+                                        <%= t.remaining %> <!-- Number of remaining custom tickets -->
+                                    </strong>
+                                </p>
+                            </div>
+                        </div>
+                        <% }) %>
+                </div>
+                <% } %>
+
+                    <!-- REVENUE SUMMARY -->
+                    <div class="row mb-4"> <!-- Row for revenue summary -->
+                        <div class="col-md-12"> <!-- Full-width column for revenue overview -->
+                            <div class="glass-card h-100 p-3"> <!-- Card for revenue information -->
+                                <h5 class="text-success">💵 Revenue Overview</h5> <!-- Heading for revenue overview -->
+                                <ul class="list-unstyled mb-0"> <!-- Unordered list for revenue details -->
+                                    <li>🎟️ Full Price: <strong>$<%= revenueMap.full_price.toFixed(2) %></strong></li>
+                                    <!-- Full price revenue -->
+                                    <li>🎫 Concession: <strong>$<%= revenueMap.concession.toFixed(2) %></strong></li>
+                                    <!-- Concession revenue -->
+                                    <% Object.entries(revenueMap.customBreakdown).forEach(([label, value])=> { %>
+                                        <!-- Loop through custom revenue breakdown -->
+                                        <li>🧾 <%= label %>: <strong>$<%= value.toFixed(2) %></strong></li>
+                                        <!-- Custom ticket revenue -->
+                                        <% }) %>
+                                            <hr /> <!-- Horizontal line separator -->
+                                            <li class="fw-bold fs-5"> <!-- Total revenue display -->
+                                                💰 Total Revenue:
+                                                <span class="revenue-count"
+                                                    data-value="<%= revenueMap.total.toFixed(2) %>">$0.00</span>
+                                                <!-- Total revenue with animation -->
+                                            </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attendees Table -->
+                    <% if (attendees.length===0) { %> <!-- Check if there are no attendees -->
+                        <p class="text-muted text-center mt-4">No attendees have registered yet for this event.</p>
+                        <!-- Message for no attendees -->
+                        <% } else { %>
+                            <div class="table-responsive"> <!-- Responsive table for attendees -->
+                                <table class="table table-dark table-hover table-striped align-middle">
+                                    <!-- Table for displaying attendee information -->
+                                    <thead class="table-success text-dark"> <!-- Table header -->
+                                        <tr>
+                                            <th>#</th> <!-- Index column -->
+                                            <th>Full Name</th> <!-- Full name column -->
+                                            <th>Email</th> <!-- Email column -->
+                                            <th>Ticket</th> <!-- Ticket type column -->
+                                            <th>Qty</th> <!-- Quantity column -->
+                                            <th>Registered At</th> <!-- Registration date column -->
+                                            <th>Action</th> <!-- Action column for deleting attendees -->
+                                        </tr>
+                                    </thead>
+                                    <tbody> <!-- Table body -->
+                                        <% attendees.forEach((att, i)=> { %> <!-- Loop through each attendee -->
+                                            <tr>
+                                                <td>
+                                                    <%= i + 1 %> <!-- Display attendee index -->
+                                                </td>
+                                                <td>
+                                                    <%= att.name %> <!-- Display attendee name -->
+                                                </td>
+                                                <td>
+                                                    <%= att.email %> <!-- Display attendee email -->
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-info text-dark">
+                                                        <%= att.ticket_label %> <!-- Display ticket label -->
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <%= att.quantity %> <!-- Display quantity of tickets -->
+                                                </td>
+                                                <td>
+                                                    <%= new Date(att.registered_at).toLocaleString() %>
+                                                        <!-- Display registration date -->
+                                                </td>
+                                                <td>
+                                                    <a href="/organiser/event/<%= event.event_id %>/attendee/<%= att.attendee_id %>/delete"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        onclick="return confirm('Delete this attendee?');">
+                                                        <!-- Button to delete attendee with confirmation -->
+                                                        🗑️
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <% } %>
+
+                                <div class="text-center mt-4"> <!-- Button to go back to the dashboard -->
+                                    <a href="/organiser" class="btn btn-outline-light">← Back to Dashboard</a>
+                                </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Function to animate the revenue count display
+        function animateCount(el, target, duration = 1000) {
+            const startTime = performance.now(); // Get the current time
+            function tick(now) {
+                const progress = Math.min((now - startTime) / duration, 1); // Calculate progress
+                const value = (target * progress).toFixed(2); // Calculate current value
+                el.textContent = `$${value}`; // Update the displayed value
+                if (progress < 1) requestAnimationFrame(tick); // Continue animation if not complete
+            }
+            requestAnimationFrame(tick); // Start the animation
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { // Wait for the DOM to load
+            document.querySelectorAll('.revenue-count').forEach(el => { // Loop through each revenue count element
+                const val = parseFloat(el.dataset.value); // Get the target value from data attribute
+                if (!isNaN(val)) animateCount(el, val); // Animate the count if valid
+            });
+        });
+    </script>
+
+</body>
+
+</html>
